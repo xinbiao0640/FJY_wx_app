@@ -1,1 +1,36 @@
-<view class="page {{role}} "><include src="../../templates/load-status.wxml"/><view wx:if="{{denied}}" class="denied">{{denied}}<button class="primary" bindtap="home">返回首页</button></view><block wx:else><view style="padding:50rpx 0 40rpx"><view class="logo"><text class="logo-mark">丰</text><text>丰嘉盈</text></view></view><view class="heading-title">欢迎，幸运体验官</view><view class="subtitle">登录后收藏每一份好礼，连接身边好生意。</view><view class="card" style="margin-top:45rpx"><view class="field"><text class="field-label">手机号</text><input type="number" maxlength="11" placeholder="请输入手机号" value="{{phone}}" bindinput="phoneInput"/></view><view class="field"><text class="field-label">短信验证码</text><view class="sms-row"><input type="number" maxlength="6" placeholder="请输入后端控制台验证码" value="{{smsCode}}" bindinput="smsInput"/><button class="sms-button" bindtap="sendSms" disabled="{{countdown>0}}">{{countdown?countdown+'秒后重试':'获取验证码'}}</button></view></view><checkbox-group bindchange="agree"><label class="agreement"><checkbox value="agree" checked="{{agreed}}" color="#bf5b50"/>我已了解当前为开发联调环境，业务信息保存在服务端。</label></checkbox-group><button class="primary" bindtap="login" loading="{{busy}}" disabled="{{busy}}">登录 / 注册</button><button class="secondary" bindtap="quickLogin" disabled="{{busy}}">微信手机号快捷登录（模拟）</button></view><view class="note">短信验证码由后端生成并输出到开发控制台；领奖前需完成模拟微信绑定。</view></block></view>
+<view class="page login-page">
+  <include src="../../templates/load-status.wxml"/>
+  <view wx:if="{{denied}}" class="denied">
+    {{denied}}
+    <button class="primary" bindtap="home">返回首页</button>
+  </view>
+  <block wx:else>
+    <view class="login-title">{{loginMode === 'quick' ? '快速登录' : '手机号验证码登录'}}</view>
+
+    <view class="login-modes">
+      <button class="login-mode {{loginMode === 'quick' ? 'login-mode-active' : ''}}" bindtap="selectLoginMode" data-mode="quick">快速登录</button>
+      <button class="login-mode {{loginMode === 'sms' ? 'login-mode-active' : ''}}" bindtap="selectLoginMode" data-mode="sms">验证码登录</button>
+    </view>
+
+    <view class="login-actions">
+      <button wx:if="{{loginMode === 'quick'}}" class="login-submit" bindtap="quickLogin" loading="{{busy}}" disabled="{{!agreed || busy}}">一键登录</button>
+      <block wx:else>
+        <input class="login-input" type="number" maxlength="11" placeholder="请输入手机号" value="{{phone}}" bindinput="phoneInput"/>
+        <view class="login-code-row">
+          <input class="login-input" type="number" maxlength="6" placeholder="请输入验证码" value="{{smsCode}}" bindinput="smsInput"/>
+          <button class="login-send-code" bindtap="sendSms" disabled="{{countdown > 0 || phone.length !== 11}}">{{countdown ? countdown + '秒后重试' : '获取验证码'}}</button>
+        </view>
+        <button class="login-submit login-submit-sms" bindtap="login" loading="{{busy}}" disabled="{{!agreed || busy}}">登录</button>
+      </block>
+    </view>
+
+    <checkbox-group bindchange="agree">
+      <label class="login-agreement">
+        <checkbox value="agree" checked="{{agreed}}" color="#bf5b50"/>
+        <text>我已阅读并同意<text class="login-agreement-emphasis">开发联调说明</text>，业务信息保存在服务端。</text>
+      </label>
+    </checkbox-group>
+
+    <view wx:if="{{loginMode === 'sms'}}" class="login-note">联调验证码由后端生成，可在开发控制台查看。领奖前需完成模拟微信绑定。</view>
+  </block>
+</view>

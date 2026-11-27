@@ -1,1 +1,130 @@
-/* Shared layout and role tokens are defined in app.wxss. */
+.page.login-page {
+  padding: clamp(88rpx, 12vh, 176rpx) 64rpx 56rpx;
+  background: linear-gradient(165deg, #faf1ef 0%, #faf7f6 35%, #fff 76%);
+}
+
+.login-title {
+  margin-bottom: clamp(64rpx, 8vh, 112rpx);
+  color: #302725;
+  text-align: center;
+  font-size: 36rpx;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.login-modes {
+  display: flex;
+  gap: 8rpx;
+  padding: 8rpx;
+  border-radius: 24rpx;
+  background: #f2e8e6;
+}
+
+.login-mode {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 16rpx 0;
+  border-radius: 18rpx;
+  color: #6f615e;
+  font-size: 28rpx;
+  line-height: 1.5;
+}
+
+.login-mode-active {
+  background: #fff;
+  box-shadow: 0 4rpx 16rpx #71333012;
+  color: #a5443b;
+  font-weight: 600;
+}
+
+.login-actions {
+  margin-top: 56rpx;
+}
+
+.login-input {
+  width: 100%;
+  height: 92rpx;
+  padding: 0 28rpx;
+  border: 2rpx solid #eae0dd;
+  border-radius: 22rpx;
+  background: #fff;
+  color: #302725;
+  font-size: 29rpx;
+}
+
+.login-code-row {
+  display: flex;
+  gap: 18rpx;
+  margin-top: 24rpx;
+}
+
+.login-code-row .login-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.login-send-code {
+  flex: 0 0 188rpx;
+  margin: 0;
+  border-radius: 22rpx;
+  background: #f4e4e1;
+  color: #a5443b;
+  font-size: 24rpx;
+  line-height: 92rpx;
+}
+
+.login-send-code[disabled] {
+  background: #f0ebea;
+  color: #776865;
+  opacity: 1;
+}
+
+.login-submit {
+  width: 100%;
+  margin: 0;
+  padding: 23rpx 0;
+  border-radius: 60rpx;
+  background: #ae4c43;
+  color: #fff;
+  font-size: 32rpx;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.login-submit-sms {
+  margin-top: 38rpx;
+}
+
+.login-submit[disabled] {
+  background: #d6a8a3;
+  color: #fff;
+  opacity: 1;
+}
+
+.login-agreement {
+  display: flex;
+  align-items: flex-start;
+  gap: 12rpx;
+  margin-top: 44rpx;
+  color: #6f615e;
+  font-size: 24rpx;
+  line-height: 1.65;
+}
+
+.login-agreement checkbox {
+  flex-shrink: 0;
+  transform: scale(.84);
+  transform-origin: left top;
+}
+
+.login-agreement-emphasis {
+  color: #a5443b;
+}
+
+.login-note {
+  margin-top: 20rpx;
+  color: #776865;
+  font-size: 22rpx;
+  line-height: 1.65;
+}

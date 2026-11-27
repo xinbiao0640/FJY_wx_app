@@ -28,6 +28,25 @@ function parseScan(result) {
   throw new Error('未识别到本平台活动码或优惠券核销码')
 }
 
+function scanQrCode(onlyFromCamera, onScan) {
+  wx.scanCode({
+    onlyFromCamera,
+    scanType: ['qrCode'],
+    success: async result => {
+      try {
+        await onScan(parseScan(result))
+      } catch (error) {
+        wx.showToast({ title: error.message, icon: 'none' })
+      }
+    },
+    fail: error => {
+      if (!/cancel/.test(error.errMsg || '')) {
+        wx.showModal({ title: '无法打开相机', content: '请检查微信相机权限，或手动输入动态核销码。', showCancel: false })
+      }
+    }
+  })
+}
+
 function manualCode(value) {
   const text = String(value || '').trim()
   return text.replace(/^FJY:COUPON:/, '')
@@ -43,4 +62,4 @@ function writeImage(base64, filename) {
 function removeImage(path) {
   if (path) wx.getFileSystemManager().unlink({filePath:path, fail:()=>{}})
 }
-module.exports = {activityId, parseScan, manualCode, writeImage, removeImage}
+module.exports = {activityId, parseScan, scanQrCode, manualCode, writeImage, removeImage}

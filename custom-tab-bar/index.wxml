@@ -1,1 +1,12 @@
-<view class="tab-bar {{role}}"><view class="tab-item {{selected===index?'selected':''}}" wx:for="{{items}}" wx:key="path" bindtap="switchTab" data-index="{{index}}"><view class="tab-icon">{{item.icon}}<view wx:if="{{selected===index}}" class="tab-dot"></view></view><text>{{item.text}}</text></view></view>
+<view class="tab-bar {{role}}">
+  <block wx:for="{{items}}" wx:key="path">
+    <button wx:if="{{index===2}}" class="tab-item tab-scan" bindtap="scanEntry" aria-label="扫一扫，进入活动">
+      <view class="scan-circle"><view class="camera-icon"><view class="camera-lens"></view></view></view>
+      <text>扫一扫</text>
+    </button>
+    <view class="tab-item {{selected===index?'selected':''}}" bindtap="switchTab" data-index="{{index}}">
+      <view class="tab-icon">{{item.icon}}<view wx:if="{{selected===index}}" class="tab-dot"></view></view>
+      <text>{{item.text}}</text>
+    </view>
+  </block>
+</view>

@@ -1,7 +1,7 @@
 const api=require('../services/api')
 const scanTools=require('./scan')
 const reviewTools=require('./review')
-const titles={home:'丰嘉盈',activities:'发现好活动',assets:'我的权益',profile:'我的',login:'登录丰嘉盈',shop:'商户店铺',activity:'活动详情',claim:'确认领取',result:'领取结果',h5:'模拟选号',onboarding:'商户入驻','agent-apply':'申请成为代理',console:'经营工作台','activity-edit':'创建活动',records:'业务记录',wallet:'权益钱包',purchase:'采购权益',refunds:'退款申请',redeem:'商户核销',gifts:'定向礼包',pricebook:'我的价目表',merchants:'名下商户',payables:'转售货款',invite:'邀请商户','profile-edit':'个人资料'}
+const titles={home:'丰嘉盈',activities:'发现好活动',assets:'我的权益',profile:'我的',login:'登录',shop:'商户店铺',activity:'活动详情',claim:'确认领取',result:'领取结果',h5:'模拟选号',onboarding:'商户入驻','agent-apply':'申请成为代理',console:'经营工作台','activity-edit':'创建活动',records:'业务记录',wallet:'权益钱包',purchase:'采购权益',refunds:'退款申请',redeem:'商户核销',gifts:'定向礼包',pricebook:'我的价目表',merchants:'名下商户',payables:'转售货款',invite:'邀请商户','profile-edit':'个人资料'}
 const tabs={home:0,activities:1,assets:2,profile:3}
 function go(url){wx.navigateTo({url})}
 function showError(e){wx.showModal({title:'操作未完成',content:(e.message||'请稍后重试')+(e.traceId?'\n追踪号：'+e.traceId:''),showCancel:false})}
@@ -89,9 +89,13 @@ module.exports=function(name){return {
  async previewRedeem(){const code=scanTools.manualCode(this.data.form.code);this.setData({redeemPreview:null});if(!/^[A-Za-z0-9_-]{8,128}$/.test(code)){wx.showToast({title:'请输入有效动态码',icon:'none'});return}const r=await this.run('redeemPreview',{code});if(r&&code===scanTools.manualCode(this.data.form.code)&&this.visible)this.setData({redeemPreview:r,previewCode:code})},
  async redeem(){if(!this.data.redeemPreview||this.data.previewCode!==scanTools.manualCode(this.data.form.code))return;const r=await this.run('redeem',{code:this.data.previewCode});this.setData({redeemPreview:null});if(r){this.setData({'form.code':''});wx.showModal({title:'核销成功',content:r.name+'\n同一张券不可重复核销',showCancel:false})}},
  consumeScanCode(){if(this.options.code&&!this.data.denied){this.setData({'form.code':this.options.code});this.options.code='';this.previewRedeem()}},
- scan(){this.startScan(true)},
- scanEntry(){this.startScan(false)},
- startScan(redeemOnly){wx.scanCode({onlyFromCamera:redeemOnly,scanType:['qrCode'],success:async result=>{try{const parsed=scanTools.parseScan(result);if(parsed.type==='activity'){if(redeemOnly)throw new Error('这是活动码，请扫描顾客优惠券码');go('/pages/activity/index?id='+parsed.id);return}if(!redeemOnly){const db=api.read();if(this.data.role!=='merchant'||!db.merchant)throw new Error('请商户从经营工作台进入扫码核销');go('/pages/redeem/index?code='+encodeURIComponent(parsed.code));return}this.setData({'form.code':parsed.code,redeemPreview:null});await this.previewRedeem()}catch(e){wx.showToast({title:e.message,icon:'none'})}},fail:e=>{if(!/cancel/.test(e.errMsg||''))wx.showModal({title:'无法打开相机',content:'请检查微信相机权限，或手动输入动态核销码。',showCancel:false})}})},
+ scan(){
+  scanTools.scanQrCode(true, parsed => {
+   if(parsed.type==='activity')throw new Error('这是活动码，请扫描顾客优惠券码')
+   this.setData({'form.code':parsed.code,redeemPreview:null})
+   return this.previewRedeem()
+  })
+ },
  templateChange(e){this.setData({templateIndex:Number(e.detail.value)})},
  issueCoupon(){const template=this.data.couponTemplates[this.data.templateIndex||0];if(!template){wx.showToast({title:'请先创建券模板',icon:'none'});return}const phone=String(this.data.form.issuePhone||''),quantity=Number(this.data.form.issueQuantity||1);if(!/^1\d{10}$/.test(phone)||!Number.isInteger(quantity)||quantity<1||quantity>100){wx.showToast({title:'请输入有效手机号和1～100张数量',icon:'none'});return}wx.showModal({title:'确认发券',content:template.name+' × '+quantity+'张\n接收手机号：'+phone+'\n发放后直接进入用户卡券。',success:async r=>{if(r.confirm){const issued=await this.run('couponIssue',{templateId:template.id,phone,quantity});if(issued){this.setData({'form.issuePhone':''});wx.showModal({title:'发券成功',content:issued.name+' × '+issued.quantity+'张\n接收用户：'+issued.phone,showCancel:false})}}}})},
  async showActivityCode(e){if(this.data.busy)return;this.setData({busy:true});this.closeActivityCode();const generation=this.activityCodeGeneration;try{if(!api.activityCode)throw new Error('活动码需连接真实后端和微信配置');const r=await api.activityCode(e.currentTarget.dataset.id);const path=await scanTools.writeImage(r.data.imageBase64,'activity-'+generation);if(generation!==this.activityCodeGeneration||!this.visible){scanTools.removeImage(path);return}this.setData({activityQrPath:path,activityCodeName:r.data.name})}catch(e){showError(e)}finally{this.setData({busy:false})}},
